@@ -544,8 +544,10 @@ def run_exp3_load_storage(golden_dir, work_root):
     backends = [
         ("tmpfs_ram", "/dev/shm/reharmony-exp3-tmpfs"),
         ("nvme_ssd", "/tmp/reharmony-exp3-nvme"),
-        ("sata_hdd", "/home/farong/hdd/reharmony-exp3-hdd"),
     ]
+    hdd_dir = os.environ.get("REHARMONY_HDD_TEST_DIR", "")
+    if hdd_dir:
+        backends.append(("sata_hdd", hdd_dir))
     for label, bdir in backends:
         shutil.rmtree(bdir, ignore_errors=True)
         Path(bdir).mkdir(parents=True, exist_ok=True)
