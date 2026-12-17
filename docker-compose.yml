@@ -1,0 +1,52 @@
+# Example multi-instance HarmonyOS 7.0.0 KVM Compose stack
+# All instances share one read-only system image layer (no per-instance duplication)
+# and store only incremental QCOW2 overlays in isolated directories.
+
+x-reharmony-base: &reharmony-base
+  image: ${REHARMONY_IMAGE:-rognn/reharmony:7.0.0}
+  devices:
+    - /dev/kvm:/dev/kvm
+  shm_size: 1g
+  stop_grace_period: 60s
+  environment: &reharmony-env
+    MEMORY_GB: ${MEMORY_GB:-4}
+    CPU_CORES: ${CPU_CORES:-4}
+    STORAGE_GB: ${STORAGE_GB:-6}
+    HOT_BOOT: "true"
+    BOOT_MODE: auto
+    REHARMONY_GPU_MODE: ${REHARMONY_GPU_MODE:-auto}
+    SAVE_SNAPSHOT_ON_STOP: "1"
+
+services:
+  hm1:
+    <<: *reharmony-base
+    container_name: reharmony-hm1
+    ports:
+      - "127.0.0.1:10011:10000"
+    environment:
+      <<: *reharmony-env
+      INSTANCE_NAME: hm1
+    volumes:
+      - ./data/hm1:/data/instances
+
+  hm2:
+    <<: *reharmony-base
+    container_name: reharmony-hm2
+    ports:
+      - "127.0.0.1:10012:10000"
+    environment:
+      <<: *reharmony-env
+      INSTANCE_NAME: hm2
+    volumes:
+      - ./data/hm2:/data/instances
+
+  hm3:
+    <<: *reharmony-base
+    container_name: reharmony-hm3
+    ports:
+      - "127.0.0.1:10013:10000"
+    environment:
+      <<: *reharmony-env
+      INSTANCE_NAME: hm3
+    volumes:
+      - ./data/hm3:/data/instances

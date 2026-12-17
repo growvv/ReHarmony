@@ -1,0 +1,156 @@
+---
+name: reharmony-emulator
+description: 在启动、停止、克隆、重置、排障或编排 ReHarmony 鸿蒙 HarmonyOS 7.0.0 KVM Docker 模拟器（包括 docker run、docker-compose.yml、reharmony-ctl.sh、hdc/uitest 自动化测试）时必须调用此技能。规范 /dev/kvm 与 GPU/软件渲染选择、非 root 卷映射、端口回环绑定、最小内存档（>=3GB）、优雅停止保存 Quick Boot 快照（断开 hdc 防止 express_bridge 挂起）以及 hdc + uitest 启动就绪门禁。触发词：reharmony、rognn/reharmony、鸿蒙模拟器、HarmonyOS 模拟器、HarmonyOS Docker、启动鸿蒙、停止鸿蒙、hdc、uitest。
+---
+
+# ReHarmony 鸿蒙模拟器启动与停止规范
+
+本技能指导 Agent 安全、高效地在 Linux 宿主机上启动、验收、操作、快照保存与停止基于 ReHarmony 的无界面（Headless）HarmonyOS 7.0.0（API 26，`x86_64`）KVM Docker 模拟器。
+
+> 以下 `SKILL_DIR` 指向当前加载的 `SKILL.md` 所在目录（AGY 默认 `~/.agents/skills/reharmony-emulator`，Claude Code 默认 `~/.claude/skills/reharmony-emulator`）。
+
+---
+
+## 一、推荐镜像与架构选型
+
+| 镜像标签 | 体积 | 适用场景 |
+| :--- | :---: | :--- |
+| `rognn/reharmony:7.0.0`（或 `:latest` / 本地 `reharmony:7.0.0`） | ~5.37 GB | **开箱即用**：内置只读 HarmonyOS 7.0.0 系统镜像层（多容器通过 OverlayFS 自动共享，不重复占用磁盘） |
+| `rognn/reharmony:runtime`（或本地 `reharmony:runtime`） | ~532 MB | **极简运行时**：需通过 `-v <host_images>:/opt/reharmony/images:ro` 挂载宿主机共享只读系统镜像 |
+
+---
+
+## 二、强制规则（Must-Follow）
+
+1. **必须挂载 `/dev/kvm` 并使用非 root 用户映射**
+   - 必须传递 `--device /dev/kvm`，并使用 `--user "$(id -u):$(id -g)" --group-add "$(stat -c %g /dev/kvm)"`，确保挂载到宿主机的实例数据目录归属当前用户，便于直接重置和清理。
+   - 不要使用 `--privileged`，也不要使用 `--network host`。
+
+2. **端口仅绑定回环地址**
+   - ❌ 禁止暴露到公网：`0.0.0.0:10010:10000`。
+   - ✅ 仅绑定回环：`-p 127.0.0.1:<host_port>:10000`（容器内部自动由 `socat` 将 `0.0.0.0:10000` 延迟桥接到模拟器的 `127.0.0.1:10001`）。
+
+3. **内存下限 `MEMORY_GB >= 3`**
+   - 实测 `MEMORY_GB=2` 会导致 guest OOM 无法拉起 `sceneboard`/`uitest`；**最小稳定档为 `3` GB，推荐 `4` GB**。
+   - 多实例场景建议开启宿主机 Linux KSM（`/sys/kernel/mm/ksm/run=1`），QEMU 默认已标记 `MADV_MERGEABLE`，可自动合并 ~32% 物理内存。
+
+4. **合理选择 GPU 硬件加速 vs 软件渲染**
+   - 若宿主机有空闲 NVIDIA GPU（显存仅需 ~113 MiB）：使用 `--gpus "device=<idx>"` + `-e REHARMONY_GPU_MODE=nvidia -e REHARMONY_GPU_INDEX=0`（注：单卡映射后容器内设备索引恒为 `0`）。相比软件渲染，UI 活跃 CPU 占用降低 **5.3 倍**。
+   - 若无 NVIDIA GPU，或所有 GPU 均被满载推理/训练任务占满：显式指定 `-e REHARMONY_GPU_MODE=sw`（Mesa `llvmpipe` 无头渲染）。
+
+5. **启动必须经过 `hdc + uitest` 就绪门禁**
+   - `docker ps` 显示 `Up` 或 `hdc list targets` 显示 `Connected` **均不代表 UI 就绪**。
+   - 必须唤醒屏幕、上滑解锁并验证 `uitest dumpLayout` 返回 `DumpLayout saved` 后才可安装应用或执行 UI 测试。
+
+6. **停止必须区分「优雅停止（保存 Quick Boot 快照）」与「快速强杀」**
+   - **优雅停止（推荐，下次启动 7–11s 恢复）**：必须**先断开宿主机 `hdc` 连接**（`hdc tconn 127.0.0.1:<port> -remove`），再执行 `docker stop -t 60 <container>`。容器内 `cleanup()` 会自动 `hdc kill` 并关闭 `socat` 释放 `express_bridge` socket，等待 `Emulator -stop` 写完 `ram.bin` 后退出。
+   - **快速停止（不保存快照，<1s）**：执行 `docker rm -f <container>` 并清理宿主机 `hdc tconn 127.0.0.1:<port> -remove`。
+
+7. **存储与多实例隔离**
+   - 每个容器必须使用**独立的宿主机实例目录**（`-v <dir>/<name>:/data/instances`），禁止两个运行中容器共用同一实例名/目录。
+   - 避免将高频写入的 `userdata.img.qcow2` 放在高负载机械硬盘上（优先 SSD/NVMe）；多实例池化启动时每台错峰 `>= 5s`。
+   - 模拟器架构为 `x86_64`，纯 ArkTS 及 `x86_64` 编译的 `.hap` 可直接通过 `hdc app install` 安装；仅含 ARM64 原生 `.so` 的 `.hap` 会报 `code:9568347`。
+
+---
+
+## 三、标准操作流程
+
+### 1. 启动前检查（Preflight）
+
+```bash
+SKILL_DIR="${SKILL_DIR:-$HOME/.agents/skills/reharmony-emulator}"
+IMAGE="${IMAGE:-rognn/reharmony:7.0.0}"   # 本地未推前可用 reharmony:7.0.0
+bash "$SKILL_DIR/check.sh" preflight "$IMAGE" 10010 || exit 1
+```
+
+### 2. 启动一个鸿蒙模拟器容器
+
+**方式 A：直接使用 `docker run`（通用，推荐跨机/CI）**
+
+```bash
+NAME="hm0"
+PORT="10010"
+DATA_DIR="${HOME}/reharmony-data/${NAME}"
+IMAGE="rognn/reharmony:7.0.0"
+mkdir -p "$DATA_DIR"
+
+# GPU 硬件加速模式（如无 GPU 或需软件渲染，去掉 --gpus 行并将 REHARMONY_GPU_MODE 改为 sw）
+docker run -d \
+  --name "reharmony-${NAME}" \
+  --user "$(id -u):$(id -g)" \
+  --group-add "$(stat -c %g /dev/kvm)" \
+  --device /dev/kvm \
+  --gpus "device=0" \
+  --shm-size 1g \
+  -p "127.0.0.1:${PORT}:10000" \
+  -e "INSTANCE_NAME=${NAME}" \
+  -e "MEMORY_GB=4" \
+  -e "CPU_CORES=4" \
+  -e "HOT_BOOT=true" \
+  -e "BOOT_MODE=auto" \
+  -e "REHARMONY_GPU_MODE=auto" \
+  -e "SAVE_SNAPSHOT_ON_STOP=1" \
+  -v "${DATA_DIR}:/data/instances" \
+  "$IMAGE"
+```
+
+**方式 B：使用仓库编排 CLI（支持黄金快照、350ms 链式 QCOW2 克隆/重置与并发池）**
+
+```bash
+CTL="/home/farong/vibe/ReHarmony/scripts/reharmony-ctl.sh"
+REHARMONY_IMAGE=reharmony:7.0.0 REHARMONY_GPU_MODE=auto "$CTL" start hm0 10010
+```
+
+### 3. 等待就绪（Ready Gate）
+
+```bash
+# 容器内置 hdc，无需宿主机预先安装 DevEco SDK
+bash "$SKILL_DIR/check.sh" ready "reharmony-${NAME}" 240 || exit 1
+```
+
+### 4. 连接、装包与 UI 自动化
+
+```bash
+# 方式 1：使用容器内置 hdc（零宿主机依赖）
+docker exec "reharmony-${NAME}" hdc -t 127.0.0.1:10001 shell "uname -a; param get const.ohos.apiversion"
+docker exec "reharmony-${NAME}" hdc -t 127.0.0.1:10001 shell "uitest dumpLayout -p /data/local/tmp/ui.json"
+docker exec "reharmony-${NAME}" hdc -t 127.0.0.1:10001 shell "snapshot_display -f /data/local/tmp/screen.jpeg"
+
+# 方式 2：使用宿主机 hdc 连接映射端口
+hdc tconn "127.0.0.1:${PORT}"
+hdc -t "127.0.0.1:${PORT}" app install /path/to/app.hap
+hdc -t "127.0.0.1:${PORT}" shell "aa start -b <bundleName> -a <abilityName>"
+```
+
+### 5. 停止模拟器
+
+**优雅停止（保存 Quick Boot 快照，下次 `BOOT_MODE=auto/snapshot` 约 7–11 秒启动）：**
+
+```bash
+bash "$SKILL_DIR/check.sh" stop "reharmony-${NAME}" "${PORT}"
+```
+
+等价手动命令：
+```bash
+hdc tconn "127.0.0.1:${PORT}" -remove 2>/dev/null || true
+docker stop -t 60 "reharmony-${NAME}"
+docker rm -f "reharmony-${NAME}"
+```
+
+**快速强制停止（不保存快照，<1 秒退出）：**
+
+```bash
+bash "$SKILL_DIR/check.sh" kill "reharmony-${NAME}" "${PORT}"
+```
+
+---
+
+## 四、常见排障速查
+
+| 现象 | 排查命令与处理 |
+| :--- | :--- |
+| `/dev/kvm` 不可访问 | 检查 `ls -l /dev/kvm`，确认传入 `--device /dev/kvm` 及 `--group-add "$(stat -c %g /dev/kvm)"` |
+| 快照恢复后 `hdc` 连不上 | 确认保存快照前已断开宿主机 `hdc tconn <ip>:<port> -remove`；若快照已损坏，使用 `-e BOOT_MODE=coldboot` 冷启并重新保存 |
+| `uitest dumpLayout` 返回空或被弹窗遮挡 | 检查 `dumpLayout` JSON 中是否存在系统权限弹窗（`Allow`/`允许`），先点击确认按钮再检测应用节点 |
+| 确认实际走 GPU 还是 `llvmpipe` | `grep -E "gl vendor:|gl renderer:" "${DATA_DIR}/${NAME}/Log/qemu.log"` |
+| `code:9568347` 安装失败 | 目标 `.hap` 仅含 ARM64 原生 `.so`，需改用纯 ArkTS 或包含 `x86_64` ABI 的 `.hap` |

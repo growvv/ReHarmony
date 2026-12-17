@@ -1,0 +1,99 @@
+{
+  "sw_snapshot_mem": {
+    "Rss_MB": 3181.7,
+    "Pss_MB": 3018.4,
+    "Shared_Clean_MB": 3.8,
+    "Shared_Dirty_MB": 182.5,
+    "Private_Clean_MB": 286.1,
+    "Private_Dirty_MB": 2709.4,
+    "ksm_mergeable_vmas": 10
+  },
+  "sw_snapshot_recheck": {
+    "hdc_ready_s": 14.46,
+    "bm_ready_s": 14.58,
+    "uitest_ready_s": 17.3
+  },
+  "cow_lifecycle": {
+    "cow_clone_ms": 347.5,
+    "cow_clone_total_kb": 1040,
+    "cow_clone_userdata_qcow2_kb": 196,
+    "cow_warm_boot_4g": {
+      "hdc_ready_s": 10.33,
+      "bm_ready_s": 11.25,
+      "uitest_ready_s": 29.41
+    },
+    "cow_mem_4g": {
+      "Rss_MB": 2947.0,
+      "Pss_MB": 2665.2,
+      "Shared_Clean_MB": 27.7,
+      "Shared_Dirty_MB": 277.7,
+      "Private_Clean_MB": 110.1,
+      "Private_Dirty_MB": 2531.6,
+      "ksm_mergeable_vmas": 10
+    },
+    "cow_reset_ms": 424.4,
+    "cow_reset_total_kb": 1040
+  },
+  "memory_2gb_tier": {
+    "boot": {
+      "hdc_ready_s": 10.34,
+      "bm_ready_s": 21.1,
+      "uitest_ready_s": null
+    },
+    "mem": {}
+  },
+  "pool_3_instances": {
+    "memory_gb_per_instance": 3,
+    "total_ready_s": 73.19,
+    "ksm": {
+      "run": 1,
+      "pages_shared": 221899,
+      "pages_sharing": 646316,
+      "pages_unshared": 414161,
+      "pages_scanned": 18889065,
+      "ksm_zero_pages": 0,
+      "saved_MB": 2524.7
+    },
+    "instances": [
+      {
+        "name": "pool01",
+        "mem": {
+          "Rss_MB": 2903.8,
+          "Pss_MB": 1998.9,
+          "Shared_Clean_MB": 107.2,
+          "Shared_Dirty_MB": 1112.0,
+          "Private_Clean_MB": 32.2,
+          "Private_Dirty_MB": 1652.5,
+          "ksm_mergeable_vmas": 10
+        },
+        "disk_mb": 69
+      },
+      {
+        "name": "pool02",
+        "mem": {
+          "Rss_MB": 2866.9,
+          "Pss_MB": 1943.9,
+          "Shared_Clean_MB": 107.0,
+          "Shared_Dirty_MB": 1141.2,
+          "Private_Clean_MB": 31.8,
+          "Private_Dirty_MB": 1586.8,
+          "ksm_mergeable_vmas": 10
+        },
+        "disk_mb": 63
+      },
+      {
+        "name": "pool03",
+        "mem": {
+          "Rss_MB": 2813.5,
+          "Pss_MB": 1898.4,
+          "Shared_Clean_MB": 107.2,
+          "Shared_Dirty_MB": 1129.1,
+          "Private_Clean_MB": 31.4,
+          "Private_Dirty_MB": 1545.8,
+          "ksm_mergeable_vmas": 10
+        },
+        "disk_mb": 62
+      }
+    ]
+  }
+}
