@@ -10,17 +10,20 @@ set -euo pipefail
 IMAGE="${REHARMONY_IMAGE:-rognn/reharmony:7.0.0}"
 IMAGES_HOST_DIR="${REHARMONY_IMAGES_DIR:-${HOME}/harmonyos/emulator/images}"
 DATA_ROOT="${REHARMONY_DATA_ROOT:-${HOME}/reharmony-data}"
+GOLDEN_ROOT="${REHARMONY_GOLDEN_ROOT:-$DATA_ROOT/golden}"
 GOLDEN_NAME="${REHARMONY_GOLDEN_NAME:-golden-hm7}"
 GPU_MODE="${REHARMONY_GPU_MODE:-auto}"
-GPU_INDEX="${REHARMONY_GPU_INDEX:-0}"
+GPU_INDEX="${REHARMONY_GPU_INDEX:-}"
 MEMORY_GB="${REHARMONY_MEMORY_GB:-4}"
 CPU_CORES="${REHARMONY_CPU_CORES:-4}"
 STORAGE_GB="${REHARMONY_STORAGE_GB:-6}"
+SCREEN_CONFIG="${REHARMONY_SCREEN_CONFIG:-}"
+SCREEN_PROFILE="${REHARMONY_SCREEN_PROFILE:-}"
 HDC_BIN="${HDC_BIN:-$(command -v hdc 2>/dev/null || true)}"
 MOUNT_IMAGES="${REHARMONY_MOUNT_IMAGES:-auto}" # auto|1|0
 READY_TIMEOUT="${REHARMONY_READY_TIMEOUT:-240}"
 
-mkdir -p "$DATA_ROOT/instances" "$DATA_ROOT/golden"
+mkdir -p "$DATA_ROOT/instances" "$GOLDEN_ROOT"
 
 log() {
   printf '[reharmony-ctl %s] %s\n' "$(date '+%H:%M:%S')" "$*" >&2
@@ -89,6 +92,49 @@ wait_ready() {
   return 1
 }
 
+# Pick an idle NVIDIA GPU (util<50%, VRAM<85%, free>=2048MiB), or return empty for sw fallback.
+detect_idle_gpu() {
+  command -v nvidia-smi >/dev/null 2>&1 || return 1
+  docker info 2>/dev/null | grep -q "nvidia" || return 1
+  local best_idx="" best_score=999999
+  while IFS=, read -r idx used total free util; do
+    idx=$(echo "$idx" | xargs)
+    used=$(echo "$used" | xargs)
+    total=$(echo "$total" | xargs)
+    free=$(echo "$free" | xargs)
+    util=$(echo "$util" | xargs)
+    [ -z "$idx" ] && continue
+    case "$used$total$free$util" in *[!0-9]*) continue ;; esac
+    [ "$total" -le 0 ] && continue
+    local pct_used=$(( used * 100 / total ))
+    if [ "$util" -lt 50 ] && [ "$pct_used" -lt 85 ] && [ "$free" -ge 2048 ]; then
+      local score=$(( util * 100 + pct_used ))
+      if [ "$score" -lt "$best_score" ]; then
+        best_score="$score"
+        best_idx="$idx"
+      fi
+    fi
+  done < <(nvidia-smi --query-gpu=index,memory.used,memory.total,memory.free,utilization.gpu --format=csv,noheader,nounits 2>/dev/null || true)
+  [ -n "$best_idx" ] && echo "$best_idx"
+}
+
+warn_if_hdd() {
+  local probe="$1"
+  while [ ! -e "$probe" ] && [ "$probe" != "/" ]; do probe=$(dirname "$probe"); done
+  local src
+  src=$(df -P "$probe" 2>/dev/null | tail -n 1 | awk '{print $1}')
+  if [ -b "$src" ]; then
+    local rota
+    rota=$(lsblk -ndo ROTA "$src" 2>/dev/null | head -n 1 | tr -d '[:space:]' || true)
+    if [ "$rota" = "1" ]; then
+      local shm_gb
+      shm_gb=$(df -P /dev/shm 2>/dev/null | tail -n 1 | awk '{printf "%d", $4/1024/1024}' || echo 0)
+      log "WARNING: DATA_ROOT '$1' ($src) is a spinning HDD (ROTA=1)! Boot & uitest may stall."
+      log "         Recommend SSD/NVMe or REHARMONY_DATA_ROOT=/dev/shm/reharmony-work (${shm_gb}G free tmpfs)."
+    fi
+  fi
+}
+
 start_instance() {
   local name="$1"
   local port="$2"
@@ -99,9 +145,31 @@ start_instance() {
 
   docker rm -f "$cname" >/dev/null 2>&1 || true
   mkdir -p "$DATA_ROOT/instances"
+  warn_if_hdd "$DATA_ROOT/instances"
 
   local kvm_gid
   kvm_gid=$(stat -c %g /dev/kvm 2>/dev/null || echo 109)
+
+  # Smart GPU selection in auto mode: avoid GPUs with >=85% VRAM used or >=50% utilization
+  local eff_gpu_mode="$GPU_MODE"
+  local eff_gpu_idx="${GPU_INDEX:-0}"
+  if [ "$GPU_MODE" = "auto" ]; then
+    if [ -n "$GPU_INDEX" ]; then
+      eff_gpu_mode="nvidia"
+      eff_gpu_idx="$GPU_INDEX"
+    else
+      local idle_idx
+      idle_idx=$(detect_idle_gpu || true)
+      if [ -n "$idle_idx" ]; then
+        eff_gpu_mode="nvidia"
+        eff_gpu_idx="$idle_idx"
+        log "Auto GPU selection: picked idle NVIDIA GPU ${eff_gpu_idx}"
+      else
+        eff_gpu_mode="sw"
+        log "Auto GPU selection: no idle GPU (<50% util & <85% VRAM & >=2GiB free); falling back to software (llvmpipe)"
+      fi
+    fi
+  fi
 
   local args=(
     run -d
@@ -119,32 +187,38 @@ start_instance() {
     -e "STORAGE_GB=$STORAGE_GB"
     -e "BOOT_MODE=$boot_mode"
     -e "HOT_BOOT=true"
-    -e "REHARMONY_GPU_MODE=$GPU_MODE"
-    -e "REHARMONY_GPU_INDEX=$GPU_INDEX"
+    -e "REHARMONY_GPU_MODE=$eff_gpu_mode"
+    -e "REHARMONY_GPU_INDEX=0"
     -v "$DATA_ROOT/instances:/data/instances"
   )
+
+  if [ -n "$SCREEN_CONFIG" ]; then
+    args+=(-e "SCREEN_CONFIG=$SCREEN_CONFIG")
+  elif [ -n "$SCREEN_PROFILE" ]; then
+    args+=(-e "SCREEN_PROFILE=$SCREEN_PROFILE")
+  fi
 
   # Mount shared read-only system images when using runtime image
   if [ "$MOUNT_IMAGES" = "1" ] || { [ "$MOUNT_IMAGES" = "auto" ] && [[ "$IMAGE" == *":runtime"* ]]; }; then
     args+=(-v "$IMAGES_HOST_DIR:/opt/reharmony/images:ro")
   fi
 
-  # Mount golden directory read-only if specified
+  # Mount golden directory read-only if specified (supports hybrid disk golden + /dev/shm instances)
   if [ -n "$golden_opt" ] && [ -d "$golden_opt" ]; then
     args+=(-v "$golden_opt:/golden:ro" -e "GOLDEN_DIR=/golden")
-  elif [ -d "$DATA_ROOT/golden/$GOLDEN_NAME" ]; then
-    args+=(-v "$DATA_ROOT/golden/$GOLDEN_NAME:/golden:ro")
+  elif [ -d "$GOLDEN_ROOT/$GOLDEN_NAME" ]; then
+    args+=(-v "$GOLDEN_ROOT/$GOLDEN_NAME:/golden:ro")
   fi
 
-  # Attach NVIDIA GPU when mode is nvidia or auto (and nvidia runtime exists)
-  if [ "$GPU_MODE" = "nvidia" ] || { [ "$GPU_MODE" = "auto" ] && docker info 2>/dev/null | grep -q "nvidia"; }; then
-    args+=(--gpus "device=${GPU_INDEX}" -e "NVIDIA_DRIVER_CAPABILITIES=graphics,utility,compute")
+  # Attach NVIDIA GPU only when effective mode is nvidia
+  if [ "$eff_gpu_mode" = "nvidia" ]; then
+    args+=(--gpus "device=${eff_gpu_idx}" -e "NVIDIA_DRIVER_CAPABILITIES=graphics,utility,compute")
   fi
-  if [ "$GPU_MODE" = "gbm" ] && [ -e /dev/dri/renderD128 ]; then
+  if [ "$eff_gpu_mode" = "gbm" ] && [ -e /dev/dri/renderD128 ]; then
     args+=(--device /dev/dri/renderD128)
   fi
 
-  log "Starting container $cname (image=$IMAGE, port=$port, gpu=$GPU_MODE, mem=${MEMORY_GB}G, boot=$boot_mode)"
+  log "Starting container $cname (image=$IMAGE, port=$port, gpu=${eff_gpu_mode}${eff_gpu_mode:+$([ "$eff_gpu_mode" = "nvidia" ] && echo ":$eff_gpu_idx")}, mem=${MEMORY_GB}G, boot=$boot_mode)"
   docker "${args[@]}" "$IMAGE" >/dev/null
 }
 
@@ -169,7 +243,7 @@ stop_instance() {
 
 create_golden() {
   local port="${1:-10099}"
-  local gdir="$DATA_ROOT/golden/$GOLDEN_NAME"
+  local gdir="$GOLDEN_ROOT/$GOLDEN_NAME"
   local tmp_name="$GOLDEN_NAME"
   log "Building pre-warmed golden snapshot template '$GOLDEN_NAME'..."
   rm -rf "$DATA_ROOT/instances/$tmp_name" "$DATA_ROOT/instances/${tmp_name}.ini" "$gdir"
@@ -192,7 +266,7 @@ create_golden() {
 
 clone_instance() {
   local dst="$1"
-  local src_dir="${2:-$DATA_ROOT/golden/$GOLDEN_NAME}"
+  local src_dir="${2:-$GOLDEN_ROOT/$GOLDEN_NAME}"
   local dst_dir="$DATA_ROOT/instances/$dst"
   if [ ! -d "$src_dir" ] || [ ! -f "$src_dir/userdata.img.qcow2" ]; then
     log "ERROR: Golden source not found at $src_dir. Run '$0 golden' first."
@@ -252,13 +326,13 @@ reset_instance() {
   local name="$1"
   local port="${2:-}"
   stop_instance "$name" 1
-  if [ -d "$DATA_ROOT/golden/$GOLDEN_NAME" ]; then
-    clone_instance "$name" "$DATA_ROOT/golden/$GOLDEN_NAME"
+  if [ -d "$GOLDEN_ROOT/$GOLDEN_NAME" ]; then
+    clone_instance "$name" "$GOLDEN_ROOT/$GOLDEN_NAME"
   else
     rm -rf "$DATA_ROOT/instances/$name" "$DATA_ROOT/instances/${name}.ini"
   fi
   if [ -n "$port" ]; then
-    start_instance "$name" "$port" "auto" "$DATA_ROOT/golden/$GOLDEN_NAME"
+    start_instance "$name" "$port" "auto" "$GOLDEN_ROOT/$GOLDEN_NAME"
   fi
 }
 
@@ -269,10 +343,10 @@ pool_up() {
   for i in $(seq 1 "$count"); do
     local name="pool$(printf '%02d' "$i")"
     local port=$(( base_port + i - 1 ))
-    if [ ! -d "$DATA_ROOT/instances/$name" ] && [ -d "$DATA_ROOT/golden/$GOLDEN_NAME" ]; then
-      clone_instance "$name" "$DATA_ROOT/golden/$GOLDEN_NAME"
+    if [ ! -d "$DATA_ROOT/instances/$name" ] && [ -d "$GOLDEN_ROOT/$GOLDEN_NAME" ]; then
+      clone_instance "$name" "$GOLDEN_ROOT/$GOLDEN_NAME"
     fi
-    start_instance "$name" "$port" "auto" "$DATA_ROOT/golden/$GOLDEN_NAME"
+    start_instance "$name" "$port" "auto" "$GOLDEN_ROOT/$GOLDEN_NAME"
     sleep "$stagger"
   done
   for i in $(seq 1 "$count"); do
@@ -305,7 +379,7 @@ case "$cmd" in
     create_golden "${1:-10099}"
     ;;
   clone)
-    clone_instance "${1:?dst_name}" "${2:-$DATA_ROOT/golden/$GOLDEN_NAME}"
+    clone_instance "${1:?dst_name}" "${2:-$GOLDEN_ROOT/$GOLDEN_NAME}"
     ;;
   reset)
     reset_instance "${1:?name}" "${2:-}"

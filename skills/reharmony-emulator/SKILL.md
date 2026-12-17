@@ -34,9 +34,9 @@ description: 在启动、停止、克隆、重置、排障或编排 ReHarmony �
    - 实测 `MEMORY_GB=2` 会导致 guest OOM 无法拉起 `sceneboard`/`uitest`；**最小稳定档为 `3` GB，推荐 `4` GB**。
    - 多实例场景建议开启宿主机 Linux KSM（`/sys/kernel/mm/ksm/run=1`），QEMU 默认已标记 `MADV_MERGEABLE`，可自动合并 ~32% 物理内存。
 
-4. **合理选择 GPU 硬件加速 vs 软件渲染**
-   - 若宿主机有空闲 NVIDIA GPU（显存仅需 ~113 MiB）：使用 `--gpus "device=<idx>"` + `-e REHARMONY_GPU_MODE=nvidia -e REHARMONY_GPU_INDEX=0`（注：单卡映射后容器内设备索引恒为 `0`）。相比软件渲染，UI 活跃 CPU 占用降低 **5.3 倍**。
-   - 若无 NVIDIA GPU，或所有 GPU 均被满载推理/训练任务占满：显式指定 `-e REHARMONY_GPU_MODE=sw`（Mesa `llvmpipe` 无头渲染）。
+4. **智能选择 GPU 硬件加速 vs 软件渲染（避免撞车满载 GPU）**
+   - `check.sh preflight` 与 `reharmony-ctl.sh` 的 `REHARMONY_GPU_MODE=auto` 会自动探测 `nvidia-smi`：仅当存在满足 **`utilization < 50%` 且 `显存占用 < 85%` 且 `空闲显存 >= 2048 MiB`** 的空闲卡时启用 NVIDIA 硬件加速（UI 活跃 CPU 降 5.3 倍，显存仅占 ~113–315 MiB）。
+   - 若宿主机无 GPU，或所有 GPU 均已被推理/训练任务占掉 >=85% 显存或 >=50% 算力：**自动回退 `REHARMONY_GPU_MODE=sw`**（Mesa `llvmpipe`）；多实例软件渲染且不强依赖 2K 屏时，推荐叠加 `REHARMONY_SCREEN_CONFIG="720 1600 320 6.2"`（截屏快 31.6%、JPEG 体积降 57%、CPU 降 17%）。
 
 5. **启动必须经过 `hdc + uitest` 就绪门禁**
    - `docker ps` 显示 `Up` 或 `hdc list targets` 显示 `Connected` **均不代表 UI 就绪**。
@@ -46,21 +46,24 @@ description: 在启动、停止、克隆、重置、排障或编排 ReHarmony �
    - **优雅停止（推荐，下次启动 7–11s 恢复）**：必须**先断开宿主机 `hdc` 连接**（`hdc tconn 127.0.0.1:<port> -remove`），再执行 `docker stop -t 60 <container>`。容器内 `cleanup()` 会自动 `hdc kill` 并关闭 `socat` 释放 `express_bridge` socket，等待 `Emulator -stop` 写完 `ram.bin` 后退出。
    - **快速停止（不保存快照，<1s）**：执行 `docker rm -f <container>` 并清理宿主机 `hdc tconn 127.0.0.1:<port> -remove`。
 
-7. **存储与多实例隔离**
+7. **存储介质门禁与多实例隔离（严禁机械盘跑并发实例）**
    - 每个容器必须使用**独立的宿主机实例目录**（`-v <dir>/<name>:/data/instances`），禁止两个运行中容器共用同一实例名/目录。
-   - 避免将高频写入的 `userdata.img.qcow2` 放在高负载机械硬盘上（优先 SSD/NVMe）；多实例池化启动时每台错峰 `>= 5s`。
+   - **严禁将活跃实例目录放在高负载机械硬盘（`ROTA=1`）上**：`check.sh preflight <image> <port> <data_dir>` 会自动拦截机械盘（除非显式 `ALLOW_HDD=1`）。优先级：**NVMe/SSD > `/dev/shm`（`tmpfs`，需空闲 >= 20 GB，注意重启易失）>> 机械盘**。
+   - **推荐混合模式（大内存服务器如 `lab` 最优解）**：将只读黄金模板持久化存放在磁盘 `REHARMONY_GOLDEN_ROOT=<disk_dir>/golden`，把运行期工作目录设在 `REHARMONY_DATA_ROOT=/dev/shm/reharmony-work` + `CLONE_RAM_SNAPSHOT=0`，每台链式克隆实例仅占 `/dev/shm` **~88 MB**，暖启仅需 ~21–30s 且支持 166 ms 秒级重置。
+   - 多实例并发启动时每台错峰 `>= 5s`（`POOL_STAGGER=5`）；3 台以上常驻时建议在宿主机开启 Linux KSM（`echo 1 > /sys/kernel/mm/ksm/run`）再省 ~30% 物理内存。
    - 模拟器架构为 `x86_64`，纯 ArkTS 及 `x86_64` 编译的 `.hap` 可直接通过 `hdc app install` 安装；仅含 ARM64 原生 `.so` 的 `.hap` 会报 `code:9568347`。
 
 ---
 
 ## 三、标准操作流程
 
-### 1. 启动前检查（Preflight）
+### 1. 启动前检查（Preflight — 必传目标数据目录以校验磁盘类型）
 
 ```bash
 SKILL_DIR="${SKILL_DIR:-$HOME/.agents/skills/reharmony-emulator}"
-IMAGE="${IMAGE:-rognn/reharmony:7.0.0}"   # 本地未推前可用 reharmony:7.0.0
-bash "$SKILL_DIR/check.sh" preflight "$IMAGE" 10010 || exit 1
+IMAGE="${IMAGE:-rognn/reharmony:7.0.0}"
+DATA_DIR="${DATA_DIR:-/dev/shm/reharmony-work}"   # 优先 NVMe/SSD 或空闲 /dev/shm，勿用机械盘
+bash "$SKILL_DIR/check.sh" preflight "$IMAGE" 10010 "$DATA_DIR" || exit 1
 ```
 
 ### 2. 启动一个鸿蒙模拟器容器
@@ -105,12 +108,17 @@ REHARMONY_IMAGE=rognn/reharmony:7.0.0 REHARMONY_GPU_MODE=auto "$CTL" start hm0 1
 "$CTL" wait 10010
 "$CTL" stop hm0    # 优雅停止并保存 Quick Boot 快照（fast kill 用 "$CTL" kill hm0）
 
-# 黄金模板 + 毫秒级链式 CoW 克隆/重置 + 并发池
-REHARMONY_IMAGE=rognn/reharmony:7.0.0 "$CTL" golden 10099
-CLONE_RAM_SNAPSHOT=0 "$CTL" clone worker1
-"$CTL" start worker1 10021
-"$CTL" reset worker1 10021
-"$CTL" pool-up 3 10021
+# 黄金模板 + 毫秒级链式 CoW 克隆/重置 + 并发池（支持冷存黄金模板 + /dev/shm 内存盘运行）
+REHARMONY_IMAGE=rognn/reharmony:7.0.0 \
+REHARMONY_GOLDEN_ROOT="$HOME/reharmony-golden" \
+REHARMONY_DATA_ROOT="/dev/shm/reharmony-work" \
+  "$CTL" golden 10099
+
+CLONE_RAM_SNAPSHOT=0 \
+REHARMONY_GOLDEN_ROOT="$HOME/reharmony-golden" \
+REHARMONY_DATA_ROOT="/dev/shm/reharmony-work" \
+REHARMONY_SCREEN_CONFIG="720 1600 320 6.2" \
+  "$CTL" pool-up 3 10021
 "$CTL" pool-down
 ```
 
