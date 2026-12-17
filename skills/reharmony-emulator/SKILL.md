@@ -94,11 +94,24 @@ docker run -d \
   "$IMAGE"
 ```
 
-**方式 B：使用仓库编排 CLI（支持黄金快照、350ms 链式 QCOW2 克隆/重置与并发池）**
+**方式 B：使用 Skill 内置编排 CLI（零外部路径依赖，支持黄金快照、350ms 链式 QCOW2 克隆/重置与并发池）**
 
 ```bash
-CTL="/home/farong/vibe/ReHarmony/scripts/reharmony-ctl.sh"
-REHARMONY_IMAGE=reharmony:7.0.0 REHARMONY_GPU_MODE=auto "$CTL" start hm0 10010
+SKILL_DIR="${SKILL_DIR:-$HOME/.agents/skills/reharmony-emulator}"
+CTL="$SKILL_DIR/reharmony-ctl.sh"
+
+# 单实例启停与等待就绪
+REHARMONY_IMAGE=rognn/reharmony:7.0.0 REHARMONY_GPU_MODE=auto "$CTL" start hm0 10010
+"$CTL" wait 10010
+"$CTL" stop hm0    # 优雅停止并保存 Quick Boot 快照（fast kill 用 "$CTL" kill hm0）
+
+# 黄金模板 + 毫秒级链式 CoW 克隆/重置 + 并发池
+REHARMONY_IMAGE=rognn/reharmony:7.0.0 "$CTL" golden 10099
+CLONE_RAM_SNAPSHOT=0 "$CTL" clone worker1
+"$CTL" start worker1 10021
+"$CTL" reset worker1 10021
+"$CTL" pool-up 3 10021
+"$CTL" pool-down
 ```
 
 ### 3. 等待就绪（Ready Gate）

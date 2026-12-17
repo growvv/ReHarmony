@@ -6,7 +6,9 @@
 
 - **Docker Hub**: `rognn/reharmony:7.0.0` (`:latest`, self-contained) & `rognn/reharmony:runtime` (532 MB minimal runtime)
 - **Architecture & Route Analysis**: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
-- **Agent Skill (AGY & Claude Code)**: [skills/reharmony-emulator/SKILL.md](skills/reharmony-emulator/SKILL.md)
+- **Engineering Optimizations Deep-Dive**: [docs/OPTIMIZATIONS.md](docs/OPTIMIZATIONS.md)
+- **Systematic Performance, Scaling & Soak Report**: [docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md)
+- **Self-Contained Agent Skill (AGY & Claude Code)**: [skills/reharmony-emulator/SKILL.md](skills/reharmony-emulator/SKILL.md)
 
 ---
 
@@ -160,7 +162,7 @@ sudo sh -c 'echo 1 > /sys/kernel/mm/ksm/run && echo 2000 > /sys/kernel/mm/ksm/pa
 
 ## 5. Agent Skill Installation (AGY & Claude Code)
 
-This repository includes a ready-to-use agent skill ([skills/reharmony-emulator/SKILL.md](skills/reharmony-emulator/SKILL.md) + [check.sh](skills/reharmony-emulator/check.sh)) that teaches coding agents (Antigravity / AGY, Claude Code, etc.) how to run preflight checks, select idle GPUs vs. software rendering, enforce `hdc + uitest` readiness gates, and cleanly save snapshots on stop.
+This repository includes a **fully self-contained** agent skill ([skills/reharmony-emulator/](skills/reharmony-emulator/) — bundles `SKILL.md`, `check.sh`, and `reharmony-ctl.sh` with zero external path dependencies) that teaches coding agents (Antigravity / AGY, Claude Code, etc.) how to run preflight checks, select idle GPUs vs. software rendering, enforce `hdc + uitest` readiness gates, clone/reset instances, and cleanly save snapshots on stop.
 
 ```bash
 # Install for Antigravity (AGY)
@@ -188,31 +190,28 @@ IMG_ROOT=/path/to/emulator/images \
 
 ## 7. Verified Performance Benchmarks
 
-Measured on `enine` (Intel Xeon Gold 6530, 128 vCPU, 125 GiB RAM, Ubuntu 22.04 / Kernel 6.8, NVIDIA RTX 5090, Docker 29.1.3). Raw JSON results: [results/benchmark_cow_mem_pool.json](results/benchmark_cow_mem_pool.json).
+> For the full 4-experiment systematic study (resolution/vCPU/RAM tuning, `N=1..8` concurrency scaling, NVMe/tmpfs/HDD & controlled CPU contention, and 20-cycle reset/snapshot soak testing), see **[docs/PERFORMANCE_REPORT.md](docs/PERFORMANCE_REPORT.md)** and raw data in [results/stress_report.json](results/stress_report.json). For deep technical details on every optimization, see **[docs/OPTIMIZATIONS.md](docs/OPTIMIZATIONS.md)**.
 
-### Software Rendering (`llvmpipe`) vs. NVIDIA GPU Hardware EGL (`RTX 5090`)
+Measured on `enine` (Intel Xeon Gold 6530, 128 vCPU, 125 GiB RAM, Ubuntu 22.04 / Kernel 6.8, NVIDIA RTX 5090, Docker 29.1.3).
 
-| Metric | Software (`llvmpipe`) | NVIDIA GPU (`RTX 5090`) | Improvement |
-| :--- | :---: | :---: | :---: |
-| **OpenGL ES Renderer** | `llvmpipe (LLVM 15.0.6, 256 bits)` | `NVIDIA GeForce RTX 5090/PCIe/SSE2` | Real HW GPU (113 MiB VRAM) |
-| **Idle CPU Utilization** | `93.7%` | **`29.7%`** | **3.15x lower CPU** |
-| **Active UI Workload CPU** | `319.6%` (3.2 cores) | **`60.3%`** (0.6 cores) | **5.30x lower CPU** |
-| **`uitest dumpLayout` Median** | `1372.2 ms` | **`824.5 ms`** | **1.66x faster** |
-| **`snapshot_display` Median** | `180.8 ms` | **`152.0 ms`** | **1.19x faster** |
-| **Cold Boot (`hdc` / `bm` / `uitest`)** | `20.6s / 79.1s / 134.1s` | `10.4s / 40.6s / 44.4s` (warm cache) | — |
-| **Quick Boot Snapshot Restore** | **`6.35s` hdc / `9.19s` uitest** | **`8.88s` hdc / `11.37s` uitest** | **12–14.6x faster than cold boot** |
-| **Snapshot State Persistence** | Verified (`persist_ok`) | Verified (`persist_ok`) | 100% consistent |
-| **Fast Stop (`kill`)** | `0.90 s` | `0.81 s` | Sub-second |
+### Concurrency Scaling Highlights (`N = 1..8` Concurrent Containers, KSM Enabled)
 
-### CoW Storage, On-Demand Memory & KSM Deduplication
+| Mode | `N` | All Ready | RSS / PSS per VM | KSM Saved | Active UI CPU Total (per VM) | `dumpLayout` p50 / p95 | Errors |
+| :--- | :-: | :-: | :-: | :-: | :-: | :-: | :-: |
+| **NVIDIA GPU** | **1** | 22.3 s | 2891 / 2592 MB | 10.3% | 82.7% (82.7%) | 721 / 909 ms | **0** |
+| **NVIDIA GPU** | **4** | 47.3 s | 2922 / **2050 MB** | **29.9% (3.04 GB)** | **287.0% (71.8%)** | 722 / 925 ms | **0** |
+| **NVIDIA GPU** | **8** | **74.3 s** | 2965 / 2339 MB | 21.1% (**4.15 GB**) | **499.8% (62.5%)** | **723 / 775 ms** | **0** |
+| **SW (`llvmpipe`)** | **4** | 46.1 s | 3119 / 2296 MB | 26.4% (2.92 GB) | 825.4% (206.3%) | 728 / 872 ms | **0** |
 
-| Feature / Scenario | Measured Result |
+### Lifecycle, Resolution Tuning & Soak Highlights
+
+| Metric / Scenario | Measured Result |
 | :--- | :--- |
-| **Chained QCOW2 CoW Clone** | **`347.5 ms`**, total instance dir **`1,040 KB`** (`userdata.img.qcow2` = **196 KB**, >5,000x smaller than base images) |
-| **Chained QCOW2 Warm Boot** | `hdc` **`10.33 s`** / `bm` **`11.25 s`** / `uitest` **`29.41 s`** |
-| **Instant Reset** | **`424.4 ms`** back to clean `1,040 KB` state |
-| **Minimum Stable Memory Tier** | `2 GB` OOMs before `sceneboard`; **`3 GB`** is minimum full-UI tier; `4 GB` allocates **`~2.95–3.05 GB` RSS** on demand |
-| **3-Instance Pool (`3 GB`/VM + KSM)** | Ready in **`73.19 s`**; disk delta **`62–69 MB`/VM**; KSM merged **`2,524.7 MB`**, reducing PSS from `2,861 MB` RSS to **`1,898–1,999 MB`/VM** (**-32% RAM**) |
+| **Chained QCOW2 CoW Clone / Reset (NVMe)** | Reset median **`165.9 ms`**, 8-VM batch clone **`1.18 s`** (`~147 ms`/VM), running disk delta **`~88 MB`/VM** |
+| **Warm CoW Boot / Quick Boot Snapshot** | NVMe warm CoW boot **`21.0 s`**; Quick Boot snapshot restore **`9.18 s`** median (`10/10` passed; `7.0 s` on `a100`) |
+| **Compact `720×1600` Tuning (SW mode)** | Cuts `screenshot` p50 by **31.6%** (`181 → 124 ms`), JPEG payload by **57%** (`128 → 55 KB`), active CPU by **17%** |
+| **Storage Backends (`tmpfs` / NVMe / HDD)** | Warm boot: `22.9 s` (`tmpfs`) vs. **`24.2 s` (NVMe)** vs. `41.9 s` (HDD; 2.7× worse `screenshot` p95) |
+| **20-Cycle Soak & `hdc` Leak Check** | 10 CoW resets + 10 snapshot restores: **`0` leaked FDs** (`64,455 → 64,455`), `+1.07 MB` RSS total |
 
 ---
 

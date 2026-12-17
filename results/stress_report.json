@@ -1,0 +1,1082 @@
+{
+  "image": "reharmony:7.0.0",
+  "timestamp": "2026-12-17 14:37:53",
+  "host": "enine",
+  "kernel": "6.8.0-124-generic",
+  "exp1_tuning": [
+    {
+      "profile": {
+        "id": "1280x2832_4c4g_gpu",
+        "screen": "1280 2832 560 6.75",
+        "w": 1280,
+        "h": 2832,
+        "cpu": 4,
+        "mem": 4,
+        "gpu": "nvidia"
+      },
+      "boot": {
+        "ready": true,
+        "hdc_s": 12.39,
+        "uitest_s": 48.08
+      },
+      "mem": {
+        "Rss_MB": 3227.4,
+        "Pss_MB": 2913.3,
+        "Shared_Clean_MB": 27.7,
+        "Shared_Dirty_MB": 315.1,
+        "Private_Dirty_MB": 2774.3
+      },
+      "idle_cpu_pct": 22.2,
+      "active_ui_cpu_pct": 53.7,
+      "ui": {
+        "hdc_shell": {
+          "n": 10,
+          "p50_ms": 59.2,
+          "p95_ms": 64.8,
+          "p99_ms": 67.7,
+          "mean_ms": 56.2
+        },
+        "uitest_dump": {
+          "n": 10,
+          "p50_ms": 828.4,
+          "p95_ms": 891.6,
+          "p99_ms": 902.9,
+          "mean_ms": 816.2
+        },
+        "screenshot": {
+          "n": 10,
+          "p50_ms": 164.4,
+          "p95_ms": 234.0,
+          "p99_ms": 258.0,
+          "mean_ms": 177.0
+        },
+        "swipe": {
+          "n": 10,
+          "p50_ms": 1514.3,
+          "p95_ms": 1584.4,
+          "p99_ms": 1589.1,
+          "mean_ms": 1530.0
+        },
+        "screenshot_kb": 128.0,
+        "errors": 0
+      }
+    },
+    {
+      "profile": {
+        "id": "1280x2832_4c4g_sw",
+        "screen": "1280 2832 560 6.75",
+        "w": 1280,
+        "h": 2832,
+        "cpu": 4,
+        "mem": 4,
+        "gpu": "sw"
+      },
+      "boot": {
+        "ready": true,
+        "hdc_s": 12.39,
+        "uitest_s": 51.83
+      },
+      "mem": {
+        "Rss_MB": 3382.6,
+        "Pss_MB": 3077.6,
+        "Shared_Clean_MB": 3.9,
+        "Shared_Dirty_MB": 320.8,
+        "Private_Dirty_MB": 2934.6
+      },
+      "idle_cpu_pct": 18.8,
+      "active_ui_cpu_pct": 81.2,
+      "ui": {
+        "hdc_shell": {
+          "n": 10,
+          "p50_ms": 58.2,
+          "p95_ms": 59.8,
+          "p99_ms": 59.9,
+          "mean_ms": 54.6
+        },
+        "uitest_dump": {
+          "n": 10,
+          "p50_ms": 737.6,
+          "p95_ms": 922.3,
+          "p99_ms": 978.1,
+          "mean_ms": 766.6
+        },
+        "screenshot": {
+          "n": 10,
+          "p50_ms": 180.8,
+          "p95_ms": 254.8,
+          "p99_ms": 271.3,
+          "mean_ms": 191.6
+        },
+        "swipe": {
+          "n": 10,
+          "p50_ms": 1495.7,
+          "p95_ms": 1536.7,
+          "p99_ms": 1540.4,
+          "mean_ms": 1502.1
+        },
+        "screenshot_kb": 128.0,
+        "errors": 0
+      }
+    },
+    {
+      "profile": {
+        "id": "720x1600_4c4g_sw",
+        "screen": "720 1600 320 6.2",
+        "w": 720,
+        "h": 1600,
+        "cpu": 4,
+        "mem": 4,
+        "gpu": "sw"
+      },
+      "boot": {
+        "ready": true,
+        "hdc_s": 12.39,
+        "uitest_s": 49.42
+      },
+      "mem": {
+        "Rss_MB": 3187.8,
+        "Pss_MB": 2919.1,
+        "Shared_Clean_MB": 3.9,
+        "Shared_Dirty_MB": 285.0,
+        "Private_Dirty_MB": 2776.0
+      },
+      "idle_cpu_pct": 22.0,
+      "active_ui_cpu_pct": 67.4,
+      "ui": {
+        "hdc_shell": {
+          "n": 10,
+          "p50_ms": 59.8,
+          "p95_ms": 63.5,
+          "p99_ms": 64.2,
+          "mean_ms": 56.2
+        },
+        "uitest_dump": {
+          "n": 10,
+          "p50_ms": 716.0,
+          "p95_ms": 764.2,
+          "p99_ms": 765.6,
+          "mean_ms": 723.1
+        },
+        "screenshot": {
+          "n": 10,
+          "p50_ms": 123.7,
+          "p95_ms": 160.7,
+          "p99_ms": 161.2,
+          "mean_ms": 132.3
+        },
+        "swipe": {
+          "n": 10,
+          "p50_ms": 935.2,
+          "p95_ms": 1010.7,
+          "p99_ms": 1011.1,
+          "mean_ms": 952.8
+        },
+        "screenshot_kb": 55.0,
+        "errors": 0
+      }
+    },
+    {
+      "profile": {
+        "id": "720x1600_2c3g_gpu",
+        "screen": "720 1600 320 6.2",
+        "w": 720,
+        "h": 1600,
+        "cpu": 2,
+        "mem": 3,
+        "gpu": "nvidia"
+      },
+      "boot": {
+        "ready": true,
+        "hdc_s": 14.44,
+        "uitest_s": 58.58
+      },
+      "mem": {
+        "Rss_MB": 3001.6,
+        "Pss_MB": 2768.4,
+        "Shared_Clean_MB": 27.7,
+        "Shared_Dirty_MB": 230.8,
+        "Private_Dirty_MB": 2627.2
+      },
+      "idle_cpu_pct": 121.7,
+      "active_ui_cpu_pct": 72.1,
+      "ui": {
+        "hdc_shell": {
+          "n": 10,
+          "p50_ms": 59.4,
+          "p95_ms": 77.9,
+          "p99_ms": 84.9,
+          "mean_ms": 58.8
+        },
+        "uitest_dump": {
+          "n": 10,
+          "p50_ms": 725.0,
+          "p95_ms": 1121.2,
+          "p99_ms": 1360.9,
+          "mean_ms": 790.3
+        },
+        "screenshot": {
+          "n": 10,
+          "p50_ms": 120.9,
+          "p95_ms": 170.6,
+          "p99_ms": 185.0,
+          "mean_ms": 131.5
+        },
+        "swipe": {
+          "n": 10,
+          "p50_ms": 945.7,
+          "p95_ms": 1164.5,
+          "p99_ms": 1215.0,
+          "mean_ms": 985.1
+        },
+        "screenshot_kb": 54.8,
+        "errors": 0
+      }
+    }
+  ],
+  "exp2_scaling": [
+    {
+      "mode": "nvidia",
+      "n": 1,
+      "ready_count": 1,
+      "clone_total_ms": 150.8,
+      "total_ready_s": 22.3,
+      "rss_sum_MB": 2890.5,
+      "pss_sum_MB": 2591.6,
+      "rss_per_inst_MB": 2890.5,
+      "pss_per_inst_MB": 2591.6,
+      "ksm_ram_saved_pct": 10.3,
+      "ksm_host_saved_MB": 281.3,
+      "disk_mean_MB": 86,
+      "vram_delta_MB": 308,
+      "idle_cpu_total_pct": 17.2,
+      "active_ui_cpu_total_pct": 82.7,
+      "active_ui_cpu_per_inst_pct": 82.7,
+      "concurrent_ui": {
+        "hdc_shell": {
+          "n": 8,
+          "p50_ms": 60.3,
+          "p95_ms": 61.0,
+          "p99_ms": 61.1,
+          "mean_ms": 55.5
+        },
+        "uitest_dump": {
+          "n": 8,
+          "p50_ms": 720.5,
+          "p95_ms": 909.2,
+          "p99_ms": 963.4,
+          "mean_ms": 760.4
+        },
+        "screenshot": {
+          "n": 8,
+          "p50_ms": 175.4,
+          "p95_ms": 223.0,
+          "p99_ms": 234.3,
+          "mean_ms": 181.8
+        },
+        "total_errors": 0
+      }
+    },
+    {
+      "mode": "nvidia",
+      "n": 2,
+      "ready_count": 2,
+      "clone_total_ms": 296.5,
+      "total_ready_s": 35.39,
+      "rss_sum_MB": 6018.8,
+      "pss_sum_MB": 4467.9,
+      "rss_per_inst_MB": 3009.4,
+      "pss_per_inst_MB": 2233.9,
+      "ksm_ram_saved_pct": 25.8,
+      "ksm_host_saved_MB": 1434.1,
+      "disk_mean_MB": 88,
+      "vram_delta_MB": 642,
+      "idle_cpu_total_pct": 32.6,
+      "active_ui_cpu_total_pct": 102.6,
+      "active_ui_cpu_per_inst_pct": 51.3,
+      "concurrent_ui": {
+        "hdc_shell": {
+          "n": 16,
+          "p50_ms": 59.4,
+          "p95_ms": 61.2,
+          "p99_ms": 61.6,
+          "mean_ms": 55.1
+        },
+        "uitest_dump": {
+          "n": 16,
+          "p50_ms": 737.3,
+          "p95_ms": 827.9,
+          "p99_ms": 837.6,
+          "mean_ms": 741.8
+        },
+        "screenshot": {
+          "n": 16,
+          "p50_ms": 167.7,
+          "p95_ms": 217.1,
+          "p99_ms": 224.2,
+          "mean_ms": 176.0
+        },
+        "total_errors": 0
+      }
+    },
+    {
+      "mode": "nvidia",
+      "n": 4,
+      "ready_count": 4,
+      "clone_total_ms": 633.9,
+      "total_ready_s": 47.33,
+      "rss_sum_MB": 11689.6,
+      "pss_sum_MB": 8199.6,
+      "rss_per_inst_MB": 2922.4,
+      "pss_per_inst_MB": 2049.9,
+      "ksm_ram_saved_pct": 29.9,
+      "ksm_host_saved_MB": 3037.6,
+      "disk_mean_MB": 89.8,
+      "vram_delta_MB": 1421,
+      "idle_cpu_total_pct": 64.8,
+      "active_ui_cpu_total_pct": 287.0,
+      "active_ui_cpu_per_inst_pct": 71.8,
+      "concurrent_ui": {
+        "hdc_shell": {
+          "n": 32,
+          "p50_ms": 59.6,
+          "p95_ms": 76.4,
+          "p99_ms": 88.3,
+          "mean_ms": 56.7
+        },
+        "uitest_dump": {
+          "n": 32,
+          "p50_ms": 722.4,
+          "p95_ms": 925.3,
+          "p99_ms": 984.1,
+          "mean_ms": 741.9
+        },
+        "screenshot": {
+          "n": 32,
+          "p50_ms": 171.5,
+          "p95_ms": 224.2,
+          "p99_ms": 229.5,
+          "mean_ms": 179.5
+        },
+        "total_errors": 0
+      }
+    },
+    {
+      "mode": "nvidia",
+      "n": 8,
+      "ready_count": 8,
+      "clone_total_ms": 1177.2,
+      "total_ready_s": 74.33,
+      "rss_sum_MB": 23719.9,
+      "pss_sum_MB": 18711.4,
+      "rss_per_inst_MB": 2965.0,
+      "pss_per_inst_MB": 2338.9,
+      "ksm_ram_saved_pct": 21.1,
+      "ksm_host_saved_MB": 4145.6,
+      "disk_mean_MB": 87.9,
+      "vram_delta_MB": 2504,
+      "idle_cpu_total_pct": 132.4,
+      "active_ui_cpu_total_pct": 499.8,
+      "active_ui_cpu_per_inst_pct": 62.5,
+      "concurrent_ui": {
+        "hdc_shell": {
+          "n": 64,
+          "p50_ms": 60.3,
+          "p95_ms": 62.9,
+          "p99_ms": 76.0,
+          "mean_ms": 56.3
+        },
+        "uitest_dump": {
+          "n": 64,
+          "p50_ms": 723.1,
+          "p95_ms": 774.5,
+          "p99_ms": 916.8,
+          "mean_ms": 731.2
+        },
+        "screenshot": {
+          "n": 64,
+          "p50_ms": 171.9,
+          "p95_ms": 198.6,
+          "p99_ms": 231.8,
+          "mean_ms": 175.5
+        },
+        "total_errors": 0
+      }
+    },
+    {
+      "mode": "sw",
+      "n": 1,
+      "ready_count": 1,
+      "clone_total_ms": 155.5,
+      "total_ready_s": 26.49,
+      "rss_sum_MB": 3154.0,
+      "pss_sum_MB": 2769.6,
+      "rss_per_inst_MB": 3154.0,
+      "pss_per_inst_MB": 2769.6,
+      "ksm_ram_saved_pct": 12.2,
+      "ksm_host_saved_MB": 298.9,
+      "disk_mean_MB": 85,
+      "vram_delta_MB": 0,
+      "idle_cpu_total_pct": 20.0,
+      "active_ui_cpu_total_pct": 76.3,
+      "active_ui_cpu_per_inst_pct": 76.3,
+      "concurrent_ui": {
+        "hdc_shell": {
+          "n": 8,
+          "p50_ms": 59.9,
+          "p95_ms": 60.7,
+          "p99_ms": 60.7,
+          "mean_ms": 55.2
+        },
+        "uitest_dump": {
+          "n": 8,
+          "p50_ms": 695.7,
+          "p95_ms": 743.9,
+          "p99_ms": 750.3,
+          "mean_ms": 699.4
+        },
+        "screenshot": {
+          "n": 8,
+          "p50_ms": 204.9,
+          "p95_ms": 253.5,
+          "p99_ms": 265.2,
+          "mean_ms": 209.6
+        },
+        "total_errors": 0
+      }
+    },
+    {
+      "mode": "sw",
+      "n": 2,
+      "ready_count": 2,
+      "clone_total_ms": 300.8,
+      "total_ready_s": 31.29,
+      "rss_sum_MB": 6255.0,
+      "pss_sum_MB": 4703.7,
+      "rss_per_inst_MB": 3127.5,
+      "pss_per_inst_MB": 2351.8,
+      "ksm_ram_saved_pct": 24.8,
+      "ksm_host_saved_MB": 1430.2,
+      "disk_mean_MB": 86.5,
+      "vram_delta_MB": 0,
+      "idle_cpu_total_pct": 25.0,
+      "active_ui_cpu_total_pct": 406.7,
+      "active_ui_cpu_per_inst_pct": 203.3,
+      "concurrent_ui": {
+        "hdc_shell": {
+          "n": 16,
+          "p50_ms": 58.9,
+          "p95_ms": 61.0,
+          "p99_ms": 62.0,
+          "mean_ms": 54.5
+        },
+        "uitest_dump": {
+          "n": 16,
+          "p50_ms": 721.2,
+          "p95_ms": 837.2,
+          "p99_ms": 968.0,
+          "mean_ms": 743.8
+        },
+        "screenshot": {
+          "n": 16,
+          "p50_ms": 171.7,
+          "p95_ms": 239.3,
+          "p99_ms": 240.8,
+          "mean_ms": 183.2
+        },
+        "total_errors": 0
+      }
+    },
+    {
+      "mode": "sw",
+      "n": 4,
+      "ready_count": 4,
+      "clone_total_ms": 596.7,
+      "total_ready_s": 46.13,
+      "rss_sum_MB": 12474.2,
+      "pss_sum_MB": 9181.9,
+      "rss_per_inst_MB": 3118.6,
+      "pss_per_inst_MB": 2295.5,
+      "ksm_ram_saved_pct": 26.4,
+      "ksm_host_saved_MB": 2919.7,
+      "disk_mean_MB": 86.5,
+      "vram_delta_MB": 0,
+      "idle_cpu_total_pct": 57.5,
+      "active_ui_cpu_total_pct": 825.4,
+      "active_ui_cpu_per_inst_pct": 206.3,
+      "concurrent_ui": {
+        "hdc_shell": {
+          "n": 32,
+          "p50_ms": 60.4,
+          "p95_ms": 63.5,
+          "p99_ms": 66.7,
+          "mean_ms": 55.8
+        },
+        "uitest_dump": {
+          "n": 32,
+          "p50_ms": 727.9,
+          "p95_ms": 871.8,
+          "p99_ms": 974.2,
+          "mean_ms": 741.1
+        },
+        "screenshot": {
+          "n": 32,
+          "p50_ms": 186.9,
+          "p95_ms": 278.6,
+          "p99_ms": 327.9,
+          "mean_ms": 201.6
+        },
+        "total_errors": 0
+      }
+    }
+  ],
+  "exp3_load_storage": {
+    "storage_backends": [
+      {
+        "backend": "tmpfs_ram",
+        "clone_ms": 99.8,
+        "boot": {
+          "ready": true,
+          "hdc_s": 10.58,
+          "uitest_s": 22.93
+        },
+        "ui": {
+          "hdc_shell": {
+            "n": 8,
+            "p50_ms": 59.4,
+            "p95_ms": 60.7,
+            "p99_ms": 60.8,
+            "mean_ms": 58.2
+          },
+          "uitest_dump": {
+            "n": 8,
+            "p50_ms": 698.4,
+            "p95_ms": 908.9,
+            "p99_ms": 994.5,
+            "mean_ms": 736.4
+          },
+          "screenshot": {
+            "n": 8,
+            "p50_ms": 165.9,
+            "p95_ms": 190.7,
+            "p99_ms": 191.0,
+            "mean_ms": 169.8
+          },
+          "swipe": {
+            "n": 8,
+            "p50_ms": 1511.7,
+            "p95_ms": 2865.2,
+            "p99_ms": 3423.0,
+            "mean_ms": 1769.4
+          },
+          "screenshot_kb": 128.1,
+          "errors": 0
+        }
+      },
+      {
+        "backend": "nvme_ssd",
+        "clone_ms": 202.2,
+        "boot": {
+          "ready": true,
+          "hdc_s": 10.4,
+          "uitest_s": 24.17
+        },
+        "ui": {
+          "hdc_shell": {
+            "n": 8,
+            "p50_ms": 59.5,
+            "p95_ms": 61.9,
+            "p99_ms": 62.0,
+            "mean_ms": 59.9
+          },
+          "uitest_dump": {
+            "n": 8,
+            "p50_ms": 722.9,
+            "p95_ms": 783.3,
+            "p99_ms": 784.9,
+            "mean_ms": 735.7
+          },
+          "screenshot": {
+            "n": 8,
+            "p50_ms": 168.1,
+            "p95_ms": 178.4,
+            "p99_ms": 181.5,
+            "mean_ms": 166.6
+          },
+          "swipe": {
+            "n": 8,
+            "p50_ms": 1528.4,
+            "p95_ms": 1905.2,
+            "p99_ms": 1998.1,
+            "mean_ms": 1614.2
+          },
+          "screenshot_kb": 107.1,
+          "errors": 0
+        }
+      },
+      {
+        "backend": "sata_hdd",
+        "clone_ms": 307.8,
+        "boot": {
+          "ready": true,
+          "hdc_s": 10.53,
+          "uitest_s": 41.94
+        },
+        "ui": {
+          "hdc_shell": {
+            "n": 8,
+            "p50_ms": 60.4,
+            "p95_ms": 80.2,
+            "p99_ms": 85.7,
+            "mean_ms": 64.3
+          },
+          "uitest_dump": {
+            "n": 8,
+            "p50_ms": 838.9,
+            "p95_ms": 1241.4,
+            "p99_ms": 1255.4,
+            "mean_ms": 912.7
+          },
+          "screenshot": {
+            "n": 8,
+            "p50_ms": 160.8,
+            "p95_ms": 486.5,
+            "p99_ms": 494.6,
+            "mean_ms": 239.3
+          },
+          "swipe": {
+            "n": 8,
+            "p50_ms": 1531.3,
+            "p95_ms": 1663.7,
+            "p99_ms": 1674.7,
+            "mean_ms": 1562.3
+          },
+          "screenshot_kb": 128.1,
+          "errors": 0
+        }
+      }
+    ],
+    "cpu_contention": [
+      {
+        "load": "0pct_baseline",
+        "burners_on_4_cores": 0,
+        "boot": {
+          "ready": true,
+          "hdc_s": 10.42,
+          "uitest_s": 23.76
+        },
+        "ui": {
+          "hdc_shell": {
+            "n": 10,
+            "p50_ms": 60.3,
+            "p95_ms": 62.0,
+            "p99_ms": 62.7,
+            "mean_ms": 60.2
+          },
+          "uitest_dump": {
+            "n": 10,
+            "p50_ms": 718.9,
+            "p95_ms": 888.3,
+            "p99_ms": 963.3,
+            "mean_ms": 747.7
+          },
+          "screenshot": {
+            "n": 10,
+            "p50_ms": 165.4,
+            "p95_ms": 217.7,
+            "p99_ms": 242.3,
+            "mean_ms": 174.0
+          },
+          "swipe": {
+            "n": 10,
+            "p50_ms": 1532.8,
+            "p95_ms": 1921.2,
+            "p99_ms": 2127.5,
+            "mean_ms": 1598.0
+          },
+          "screenshot_kb": 107.1,
+          "errors": 0
+        }
+      },
+      {
+        "load": "50pct_contention",
+        "burners_on_4_cores": 2,
+        "boot": {
+          "ready": true,
+          "hdc_s": 16.56,
+          "uitest_s": 44.13
+        },
+        "ui": {
+          "hdc_shell": {
+            "n": 10,
+            "p50_ms": 60.1,
+            "p95_ms": 62.9,
+            "p99_ms": 63.4,
+            "mean_ms": 60.5
+          },
+          "uitest_dump": {
+            "n": 10,
+            "p50_ms": 712.9,
+            "p95_ms": 748.0,
+            "p99_ms": 750.6,
+            "mean_ms": 711.6
+          },
+          "screenshot": {
+            "n": 10,
+            "p50_ms": 165.2,
+            "p95_ms": 225.8,
+            "p99_ms": 248.9,
+            "mean_ms": 175.9
+          },
+          "swipe": {
+            "n": 10,
+            "p50_ms": 1577.6,
+            "p95_ms": 1696.8,
+            "p99_ms": 1718.9,
+            "mean_ms": 1600.4
+          },
+          "screenshot_kb": 128.1,
+          "errors": 0
+        }
+      },
+      {
+        "load": "100pct_oversubscribed",
+        "burners_on_4_cores": 4,
+        "boot": {
+          "ready": true,
+          "hdc_s": 20.79,
+          "uitest_s": 61.54
+        },
+        "ui": {
+          "hdc_shell": {
+            "n": 10,
+            "p50_ms": 64.7,
+            "p95_ms": 84.1,
+            "p99_ms": 89.9,
+            "mean_ms": 67.3
+          },
+          "uitest_dump": {
+            "n": 10,
+            "p50_ms": 794.9,
+            "p95_ms": 859.2,
+            "p99_ms": 874.5,
+            "mean_ms": 799.7
+          },
+          "screenshot": {
+            "n": 10,
+            "p50_ms": 216.8,
+            "p95_ms": 264.0,
+            "p99_ms": 277.3,
+            "mean_ms": 217.2
+          },
+          "swipe": {
+            "n": 10,
+            "p50_ms": 1727.8,
+            "p95_ms": 2046.2,
+            "p99_ms": 2078.9,
+            "mean_ms": 1784.4
+          },
+          "screenshot_kb": 127.8,
+          "errors": 0
+        }
+      }
+    ]
+  },
+  "exp4_soak": {
+    "hdc_daemon_before": {
+      "pid": 51523,
+      "open_fds": 64455,
+      "rss_MB": 641.79
+    },
+    "hdc_daemon_after": {
+      "pid": 51523,
+      "open_fds": 64455,
+      "rss_MB": 642.86
+    },
+    "cow_reset_10_cycles": {
+      "passed": 9,
+      "total": 10,
+      "reset_ms_median": 165.9,
+      "boot_s_median": 21.01,
+      "cycles": [
+        {
+          "cycle": 1,
+          "mode": "cow_reset",
+          "reset_ms": 177.2,
+          "boot_s": 21.07,
+          "install_s": 0.38,
+          "app_ui_ok": true,
+          "kill_s": 0.87,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.21
+          }
+        },
+        {
+          "cycle": 2,
+          "mode": "cow_reset",
+          "reset_ms": 164.8,
+          "boot_s": 21.9,
+          "install_s": 1.61,
+          "app_ui_ok": true,
+          "kill_s": 0.88,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.25
+          }
+        },
+        {
+          "cycle": 3,
+          "mode": "cow_reset",
+          "reset_ms": 167.2,
+          "boot_s": 21.55,
+          "install_s": 0.35,
+          "app_ui_ok": true,
+          "kill_s": 0.9,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.32
+          }
+        },
+        {
+          "cycle": 4,
+          "mode": "cow_reset",
+          "reset_ms": 167.9,
+          "boot_s": 21.41,
+          "install_s": 0.35,
+          "app_ui_ok": true,
+          "kill_s": 1.17,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.36
+          }
+        },
+        {
+          "cycle": 5,
+          "mode": "cow_reset",
+          "reset_ms": 165.8,
+          "boot_s": 20.95,
+          "install_s": 0.36,
+          "app_ui_ok": true,
+          "kill_s": 0.9,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.44
+          }
+        },
+        {
+          "cycle": 6,
+          "mode": "cow_reset",
+          "reset_ms": 167.0,
+          "boot_s": 20.3,
+          "install_s": 0.38,
+          "app_ui_ok": true,
+          "kill_s": 0.85,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.45
+          }
+        },
+        {
+          "cycle": 7,
+          "mode": "cow_reset",
+          "reset_ms": 164.7,
+          "boot_s": 21.14,
+          "install_s": 0.28,
+          "app_ui_ok": true,
+          "kill_s": 0.89,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.53
+          }
+        },
+        {
+          "cycle": 8,
+          "mode": "cow_reset",
+          "reset_ms": 165.9,
+          "boot_s": 20.23,
+          "install_s": 0.5,
+          "app_ui_ok": false,
+          "kill_s": 1.51,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.6
+          }
+        },
+        {
+          "cycle": 9,
+          "mode": "cow_reset",
+          "reset_ms": 164.3,
+          "boot_s": 20.85,
+          "install_s": 0.35,
+          "app_ui_ok": true,
+          "kill_s": 0.88,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.65
+          }
+        },
+        {
+          "cycle": 10,
+          "mode": "cow_reset",
+          "reset_ms": 160.6,
+          "boot_s": 20.19,
+          "install_s": 0.34,
+          "app_ui_ok": true,
+          "kill_s": 0.91,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.73
+          }
+        }
+      ]
+    },
+    "snapshot_restore_10_cycles": {
+      "passed": 10,
+      "total": 10,
+      "boot_s_median": 9.18,
+      "dump_ms_median": 1459.1,
+      "cycles": [
+        {
+          "cycle": 1,
+          "mode": "snapshot_restore",
+          "boot_s": 10.55,
+          "dump_ms": 757.9,
+          "ui_ok": true,
+          "kill_s": 0.86,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.73
+          }
+        },
+        {
+          "cycle": 2,
+          "mode": "snapshot_restore",
+          "boot_s": 12.57,
+          "dump_ms": 944.5,
+          "ui_ok": true,
+          "kill_s": 0.89,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.74
+          }
+        },
+        {
+          "cycle": 3,
+          "mode": "snapshot_restore",
+          "boot_s": 8.88,
+          "dump_ms": 2032.1,
+          "ui_ok": true,
+          "kill_s": 0.87,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.74
+          }
+        },
+        {
+          "cycle": 4,
+          "mode": "snapshot_restore",
+          "boot_s": 9.42,
+          "dump_ms": 2094.0,
+          "ui_ok": true,
+          "kill_s": 0.97,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.75
+          }
+        },
+        {
+          "cycle": 5,
+          "mode": "snapshot_restore",
+          "boot_s": 9.35,
+          "dump_ms": 882.7,
+          "ui_ok": true,
+          "kill_s": 1.09,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.79
+          }
+        },
+        {
+          "cycle": 6,
+          "mode": "snapshot_restore",
+          "boot_s": 9.0,
+          "dump_ms": 2410.3,
+          "ui_ok": true,
+          "kill_s": 1.02,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.83
+          }
+        },
+        {
+          "cycle": 7,
+          "mode": "snapshot_restore",
+          "boot_s": 9.07,
+          "dump_ms": 815.0,
+          "ui_ok": true,
+          "kill_s": 0.9,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.84
+          }
+        },
+        {
+          "cycle": 8,
+          "mode": "snapshot_restore",
+          "boot_s": 8.94,
+          "dump_ms": 2135.1,
+          "ui_ok": true,
+          "kill_s": 0.99,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.84
+          }
+        },
+        {
+          "cycle": 9,
+          "mode": "snapshot_restore",
+          "boot_s": 8.89,
+          "dump_ms": 761.0,
+          "ui_ok": true,
+          "kill_s": 1.24,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.84
+          }
+        },
+        {
+          "cycle": 10,
+          "mode": "snapshot_restore",
+          "boot_s": 9.28,
+          "dump_ms": 1973.7,
+          "ui_ok": true,
+          "kill_s": 1.2,
+          "hdc_daemon": {
+            "pid": 51523,
+            "open_fds": 64455,
+            "rss_MB": 642.86
+          }
+        }
+      ]
+    }
+  }
+}
