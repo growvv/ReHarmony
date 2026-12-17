@@ -242,8 +242,8 @@ Verified **5/5 PASS** across diverse open-source HarmonyOS apps ([results/real_a
 | Host | OS / Kernel | CPU / GPU | Docker | Hardware GPU EGL | Software (`llvmpipe`) | Real App | Quick Boot Snapshot |
 | :--- | :--- | :--- | :---: | :---: | :---: | :---: | :---: |
 | **`enine`** | Ubuntu 22.04 / `6.8.0` | 128 vCPU / RTX 5090 (580.173) | 29.1.3 | **PASS** (`RTX 5090`) | **PASS** | **5/5 PASS** | **PASS** (`9.2s` SW / `11.4s` GPU) |
-| **`lab`** | Ubuntu 20.04 / `5.15.0` | 112 vCPU / A800 80GB (535.183) | 28.1.1 | **PASS** (`A800`, 94s cold) | **PASS** (86s cold) | **PASS** | Saved cleanly (drain `hdc` 2s before stop on loaded hosts) |
-| **`a100`** | Ubuntu 24.04 / `6.8.0` | 144 vCPU / A100 80GB (560.35) | 29.2.1 | **PASS** (`A100`, 104s cold) | **PASS** (61s cold) | **PASS** | **PASS** (**`7s`** restore) |
+| **`lab`** | Ubuntu 20.04 / `5.15.0` | 112 vCPU / A800 80GB (535.183) | 28.1.1 | **PASS** (`A800`, 72s cold) | **PASS** (86s cold) | **PASS** | **PASS** (**`25s`** A800 GPU restore) |
+| **`a100`** | Ubuntu 24.04 / `6.8.0` | 144 vCPU / A100 80GB (560.35) | 29.2.1 | **PASS** (`A100`, 87s cold / 34s warm) | **PASS** (61s cold) | **PASS** | **PASS** (**`7s`** SW restore; GPU mode use `coldboot` warm restart due to NVIDIA 560 `glFenceSync`) |
 
 ---
 

@@ -163,7 +163,7 @@ bash "$SKILL_DIR/check.sh" kill "reharmony-${NAME}" "${PORT}"
 | 现象 | 排查命令与处理 |
 | :--- | :--- |
 | `/dev/kvm` 不可访问 | 检查 `ls -l /dev/kvm`，确认传入 `--device /dev/kvm` 及 `--group-add "$(stat -c %g /dev/kvm)"` |
-| 快照恢复后 `hdc` 连不上 | 确认保存快照前已断开宿主机 `hdc tconn <ip>:<port> -remove`；若快照已损坏，使用 `-e BOOT_MODE=coldboot` 冷启并重新保存 |
+| 快照恢复后 `hdc` 连不上或 `glFenceSync` 超时 | 确认保存快照前已断开宿主机 `hdc tconn <ip>:<port> -remove`；若宿主机 NVIDIA 驱动（如 560.35.05）在 OpenGL 快照恢复阶段触发 `wait_for_express_sync: manual glFenceSync timeout`，改用 `BOOT_MODE=coldboot`（保留已有 `userdata.img.qcow2`，约 21–34s 暖启动）或切换 `REHARMONY_GPU_MODE=sw`（快照恢复约 7–9s） |
 | `uitest dumpLayout` 返回空或被弹窗遮挡 | 检查 `dumpLayout` JSON 中是否存在系统权限弹窗（`Allow`/`允许`），先点击确认按钮再检测应用节点 |
 | 确认实际走 GPU 还是 `llvmpipe` | `grep -E "gl vendor:|gl renderer:" "${DATA_DIR}/${NAME}/Log/qemu.log"` |
 | `code:9568347` 安装失败 | 目标 `.hap` 仅含 ARM64 原生 `.so`，需改用纯 ArkTS 或包含 `x86_64` ABI 的 `.hap` |

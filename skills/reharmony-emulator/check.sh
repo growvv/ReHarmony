@@ -74,6 +74,8 @@ ready() {
         log "READY: Container '$cname' passed hdc + uitest dumpLayout gate."
         exit 0
       fi
+    else
+      docker exec "$cname" hdc tconn 127.0.0.1:10001 -remove >/dev/null 2>&1 || true
     fi
     sleep 3
   done
